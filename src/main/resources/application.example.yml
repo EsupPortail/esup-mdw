@@ -85,8 +85,11 @@ valeursAttributLdapGestionnaire:
 # --- WebServices Apogée (AMUE) ---
 apoWsUsername:
 apoWsPassword:
+# Source des résultats lors de l'appel aux Web Services Apogée pour récupérer les notes et résultats
+# Valeurs possibles : Apogee ou Apogee-extraction -
 sourceResultats: Apogee
-# Apogée
+
+# --- Apogée ---
 apoShowSql: false
 
 # --- Génération PDF ---
@@ -122,11 +125,13 @@ param.apogee.mail.annuaire: false
 # --- Implémentations des services ---
 # emailConverterBasicImpl | emailConverterLdapImpl | emailConverterUnivLorraineImpl
 emailConverter.implementation: emailConverterLdapImpl
+# À modifier si vous créez votre propre bean java de récupération du codetu à partir du login
 codetuFromLogin.implementation: codetuFromLoginLdapImpl
 # loginFromCodetuLdapImpl | loginFromCodetuUnivLorraineImpl
 loginFromCodetu.implementation: loginFromCodetuLdapImpl
 # Façon d'afficher le nom des étudiants : basique | standard
 etatcivil.nom.affichage: standard
+# À modifier si vous créez votre propre bean java de gestion des résultats
 resultat.implementation: resultatController
 
 # --- Serveur photo ---
