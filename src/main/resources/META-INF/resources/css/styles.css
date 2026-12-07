@@ -550,6 +550,15 @@ vaadin-grid::part(marked) {
 		--vaadin-overlay-viewport-inset: 0px;
 	}
 
+	/* Un dialogue ouvert depuis une fenêtre modale est ajouté comme enfant DOM
+	 * de cette fenêtre (UI#addToModalComponent) : il hériterait donc de l'inset
+	 * à 0px ci-dessus et s'afficherait collé aux bords de l'écran. On rétablit
+	 * la marge par défaut de Vaadin pour ces dialogues imbriqués (aide,
+	 * signification des résultats, confirmation…). */
+	.plein-ecran-mobile vaadin-dialog {
+		--vaadin-overlay-viewport-inset: 8px;
+	}
+
 	.plein-ecran-mobile::part(overlay) {
 		width: 100% !important;
 		height: 100% !important;
