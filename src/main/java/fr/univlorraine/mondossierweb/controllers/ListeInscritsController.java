@@ -736,8 +736,8 @@ public class ListeInscritsController {
 		//CREATION DES STYLES:
 		//STYLE1:
 		XSSFCellStyle headerStyle = wb.createCellStyle();
-		headerStyle.setFillBackgroundColor(IndexedColors.BLUE.getIndex());
-		headerStyle.setFillForegroundColor(IndexedColors.BLUE.getIndex());
+		headerStyle.setFillBackgroundColor(IndexedColors.BLUE_GREY.getIndex());
+		headerStyle.setFillForegroundColor(IndexedColors.BLUE_GREY.getIndex());
 		headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 		XSSFFont font = wb.createFont();
 		font.setColor(IndexedColors.WHITE.getIndex());
