@@ -297,8 +297,10 @@ public class CalendrierView extends VerticalLayout implements BeforeEnterObserve
 		batiment.addClassName(LumoUtility.FontSize.SMALL);
 		gauche.add(batiment);
 
-		/* Salle : libellé, avec repli sur le code */
-		gauche.add(new Span(getLibelleSalle(examen)));
+		/* Salle : libellé, avec repli sur le code, encadré comme une vignette */
+		final Span salle = new Span(getLibelleSalle(examen));
+		salle.addClassName("card-salle");
+		gauche.add(salle);
 
 		/* Place : libellé « Place » devant le numéro, police un peu plus petite */
 		if (configController.isAffNumPlaceExamen()) {
