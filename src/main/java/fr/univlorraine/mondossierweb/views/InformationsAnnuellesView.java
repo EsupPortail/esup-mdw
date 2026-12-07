@@ -25,6 +25,8 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -193,10 +195,37 @@ public class InformationsAnnuellesView extends VerticalLayout implements BeforeE
 			Icon infoIcon = VaadinIcon.INFO_CIRCLE.create();
 			infoIcon.setSize("var(--lumo-icon-size-s)");
 			infoIcon.getElement().setAttribute("title", description);
+			infoIcon.getElement().setAttribute("aria-label", description);
+			/* Le survol n'étant pas disponible sur mobile, un clic (ou Entrée / Espace)
+			 * affiche l'info-bulle dans une notification légère. */
+			infoIcon.getElement().setAttribute("role", "button");
+			infoIcon.getElement().setAttribute("tabindex", "0");
+			infoIcon.getStyle().set("cursor", "pointer");
+			infoIcon.addClickListener(e -> afficherDescription(description));
+			infoIcon.getElement().addEventListener("keydown", event -> {
+				final String key = event.getEventData().get("event.key").asString();
+				if ("Enter".equals(key) || " ".equals(key)) {
+					afficherDescription(description);
+				}
+			}).addEventData("event.key");
 			valueLayout.add(infoIcon);
 		}
 
 		formLayout.addFormItem(valueLayout, caption != null ? caption : "");
+	}
+
+	/**
+	 * Affiche une description dans une notification légère.
+	 * Utilisé au clic sur l'icône d'information, le survol (title) n'étant pas disponible sur mobile.
+	 *
+	 * @param description message à afficher
+	 */
+	private void afficherDescription(final String description) {
+		final Notification notification = new Notification(description);
+		notification.setDuration(3000);
+		notification.setPosition(Notification.Position.BOTTOM_CENTER);
+		notification.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
+		notification.open();
 	}
 
 	/**
