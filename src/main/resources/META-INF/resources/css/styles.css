@@ -384,8 +384,8 @@ vaadin-grid::part(marked) {
 	font-size: var(--lumo-font-size-s);
 }
 
-/* Salle de la carte calendrier mobile : encadrée comme une petite vignette */
-.responsive-card-list .card-salle {
+/* Place de la carte calendrier mobile : encadrée comme une petite vignette */
+.responsive-card-list .card-place {
 	border: 1px solid var(--lumo-contrast-30pct);
 	border-radius: var(--lumo-border-radius-s);
 	padding: 0 var(--lumo-space-xs);
