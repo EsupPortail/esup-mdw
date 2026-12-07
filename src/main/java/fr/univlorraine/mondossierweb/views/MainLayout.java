@@ -167,7 +167,13 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver, AfterN
 	@PostConstruct
 	public void init() {
 		buildDrawerHeader();
-		addToNavbar(true, buildHeader());
+		/* Navbar non "touch-optimized" : sur mobile, Vaadin déplacerait le header
+		 * dans la barre du bas (part "navbar-bottom"), dont le padding bas inclut
+		 * --safe-area-inset-bottom (barre de gestes Android, home indicator iOS).
+		 * Ramenée en haut par CSS, elle conservait ce padding : la barre était trop
+		 * haute sur un vrai téléphone, et reprenait sa hauteur correcte quand le
+		 * clavier masquait la barre de navigation (inset à 0). */
+		addToNavbar(buildHeader());
 		addToDrawer(new Scroller(drawerContent));
 	}
 
