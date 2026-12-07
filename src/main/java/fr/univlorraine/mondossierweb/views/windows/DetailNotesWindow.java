@@ -83,8 +83,6 @@ public class DetailNotesWindow extends Dialog {
 	private transient SessionController sessionController;
 
 	private Etape etape;
-	private Button btnDisplayFiltres;
-	private Div panelVue;
 	private boolean headerInitialized;
 	/** Actions (PDF, informations) affichées dans l'entête, en icône seule, sur mobile. */
 	private HorizontalLayout headerActions;
@@ -158,8 +156,6 @@ public class DetailNotesWindow extends Dialog {
 			messageWrapper.addClassName("detail-notes-message-wrapper");
 			titleLayout.add(messageWrapper);
 			titleLayout.expand(messageWrapper);
-
-			ajouterVoirCommeUnEtudiant(titleLayout);
 
 			// L'encart « Voir comme un étudiant » est affiché pour les enseignants
 			// (même condition que son ajout par ajouterPanelVoirCommeUnEtudiant) :
@@ -266,12 +262,8 @@ public class DetailNotesWindow extends Dialog {
 			VerticalLayout layout = new VerticalLayout();
 			layout.setPadding(false);
 
-			HorizontalLayout titleLayout = new HorizontalLayout();
-			titleLayout.setWidthFull();
 			// Ajouter bloc "Voir comme un étudiant" si nécessaire
-			ajouterVoirCommeUnEtudiant(titleLayout);
 			ajouterPanelVoirCommeUnEtudiant(layout);
-			layout.add(titleLayout);
 
 			//Si on est dans le cas d'un blocage apogée
 			if (etudiant != null
@@ -322,11 +314,10 @@ public class DetailNotesWindow extends Dialog {
 
 			/* Largeur pilotée par styles.css : pleine largeur en desktop, largeur au
 			   contenu et centré horizontalement sur mobile. */
-			panelVue = createPanel(null, vueLayout);
+			Div panelVue = createPanel(null, vueLayout, false);
 			panelVue.addClassName("vue-enseignant-panel");
 			panelVue.getStyle().remove("width");
 			layout.add(panelVue);
-			panelVue.setVisible(false);
 		}
 	}
 
@@ -463,26 +454,6 @@ public class DetailNotesWindow extends Dialog {
 			}
 		}
 		return grilleSignificationResultats.toString();
-	}
-
-	private void ajouterVoirCommeUnEtudiant(HorizontalLayout titleLayout) {
-		//Test si user enseignant
-		if (userController.isEnseignant()) {
-			//Bouton pour afficher les filtres
-			btnDisplayFiltres = new Button(VaadinIcon.FILTER.create());
-			btnDisplayFiltres.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-			if (voirCommeEnseignant()) {
-				btnDisplayFiltres.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
-				btnDisplayFiltres.addThemeVariants(ButtonVariant.LUMO_SUCCESS);
-			}
-			btnDisplayFiltres.setTooltipText(getTranslation(NAME + ".btn.displayFilters"));
-			btnDisplayFiltres.addClickListener(e -> {
-				btnDisplayFiltres.setVisible(false);
-				panelVue.setVisible(true);
-			});
-			titleLayout.add(btnDisplayFiltres);
-			btnDisplayFiltres.setVisible(true);
-		}
 	}
 
 	private boolean isUserGestionnaireWithAccess() {
@@ -752,8 +723,20 @@ public class DetailNotesWindow extends Dialog {
 
 	/**
 	 * Panel (ancien com.vaadin.ui.Panel) : bloc avec un titre et une bordure.
+	 * Le corps défile lorsque la hauteur du panneau est contrainte (grille de détail).
 	 */
 	private Div createPanel(String titre, Component content) {
+		return createPanel(titre, content, true);
+	}
+
+	/**
+	 * Panel (ancien com.vaadin.ui.Panel) : bloc avec un titre et une bordure.
+	 *
+	 * @param corpsDefilant vrai si le corps doit défiler lorsque la hauteur du
+	 *                      panneau est contrainte ; faux pour un panneau qui prend
+	 *                      la hauteur de son contenu (encart « Voir comme un ... »)
+	 */
+	private Div createPanel(String titre, Component content, boolean corpsDefilant) {
 		Div panel = new Div();
 		panel.setWidthFull();
 		panel.getStyle()
@@ -773,8 +756,8 @@ public class DetailNotesWindow extends Dialog {
 		}
 		Div body = new Div(content);
 		body.getStyle()
-			.set("flex", "1 1 auto")
-			.set("overflow", "auto");
+			.set("flex", corpsDefilant ? "1 1 auto" : "0 0 auto")
+			.set("overflow", corpsDefilant ? "auto" : "visible");
 		if (!(content instanceof ResponsiveCardList<?>)) {
 			body.getStyle().set("padding", "var(--lumo-space-s)");
 		}

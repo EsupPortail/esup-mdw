@@ -637,6 +637,9 @@ vaadin-grid::part(marked) {
    réduit à la largeur de son contenu et centré horizontalement. */
 .vue-enseignant-panel {
 	width: 100%;
+	/* L'encart garde sa hauteur naturelle : le panneau qui le suit (détail des
+	   notes) occupe le reste de la hauteur de la fenêtre. */
+	flex-shrink: 0;
 }
 
 @media (max-width: 767px) {
