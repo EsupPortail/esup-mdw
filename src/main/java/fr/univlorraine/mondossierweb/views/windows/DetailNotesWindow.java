@@ -27,6 +27,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -42,6 +43,7 @@ import fr.univlorraine.mondossierweb.controllers.NoteController;
 import fr.univlorraine.mondossierweb.controllers.ResultatController;
 import fr.univlorraine.mondossierweb.controllers.SessionController;
 import fr.univlorraine.mondossierweb.controllers.UserController;
+import fr.univlorraine.mondossierweb.uicomponents.InfoTexteIcon;
 import fr.univlorraine.mondossierweb.uicomponents.ResponsiveCardList;
 import fr.univlorraine.mondossierweb.utils.DownloadFile;
 import fr.univlorraine.mondossierweb.utils.Utils;
@@ -286,10 +288,10 @@ public class DetailNotesWindow extends Dialog {
 		//Test si user enseignant
 		if (userController.isEnseignant()) {
 			HorizontalLayout vueLayout = new HorizontalLayout();
-			vueLayout.setWidthFull();
 			vueLayout.setPadding(false);
-			/* Sur écran large, le texte est à côté du bouton ; sur mobile, il passe en dessous (voir styles.css) */
-			vueLayout.addClassName("vue-enseignant-layout");
+			/* Sur écran large, le texte explicatif est à côté du bouton ; sur mobile, il
+			   est remplacé par une icône d'information (voir styles.css). */
+			vueLayout.addClassNames("vue-enseignant-layout", "vue-enseignant-layout-notes");
 
 			Button changerVueButton = new Button(getTranslation(NAME + ".button.vueEnseignant"));
 			changerVueButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -304,16 +306,25 @@ public class DetailNotesWindow extends Dialog {
 				buildContent();
 			});
 
-			Html vueLabel = new Html("<div>"
-				+ getTranslation(voirCommeEnseignant() ? NAME + ".label.vueEnseignant" : NAME + ".label.vueEtudiant")
-				+ "</div>");
+			final String texteExplication = getTranslation(
+				voirCommeEnseignant() ? NAME + ".label.vueEnseignant" : NAME + ".label.vueEtudiant");
+			Html vueLabel = new Html("<div>" + texteExplication + "</div>");
 			Div vueLabelWrapper = new Div(vueLabel);
 			vueLabelWrapper.addClassName(LumoUtility.FontSize.SMALL);
+			vueLabelWrapper.addClassName("vue-enseignant-label");
+
+			Icon infoIcon = InfoTexteIcon.create(texteExplication);
+			infoIcon.addClassName("vue-enseignant-info");
 
 			vueLayout.add(changerVueButton);
 			vueLayout.add(vueLabelWrapper);
+			vueLayout.add(infoIcon);
 
+			/* Largeur pilotée par styles.css : pleine largeur en desktop, largeur au
+			   contenu et centré horizontalement sur mobile. */
 			panelVue = createPanel(null, vueLayout);
+			panelVue.addClassName("vue-enseignant-panel");
+			panelVue.getStyle().remove("width");
 			layout.add(panelVue);
 			panelVue.setVisible(false);
 		}

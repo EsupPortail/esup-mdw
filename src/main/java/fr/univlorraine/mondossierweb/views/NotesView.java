@@ -29,8 +29,6 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -51,6 +49,7 @@ import fr.univlorraine.mondossierweb.controllers.ResultatController;
 import fr.univlorraine.mondossierweb.controllers.SessionController;
 import fr.univlorraine.mondossierweb.controllers.UserController;
 import fr.univlorraine.mondossierweb.security.MdwUserDetailsService;
+import fr.univlorraine.mondossierweb.uicomponents.InfoTexteIcon;
 import fr.univlorraine.mondossierweb.uicomponents.ResponsiveCardList;
 import fr.univlorraine.mondossierweb.utils.DownloadFile;
 import fr.univlorraine.mondossierweb.utils.Utils;
@@ -344,51 +343,6 @@ public class NotesView extends VerticalLayout implements BeforeEnterObserver, Ha
 			vuePanel.getStyle().remove("width");
 			layout.add(vuePanel);
 		}
-	}
-
-	/**
-	 * Construit l'icône d'information de l'encart « Voir comme un ... », affichée à
-	 * la place du texte explicatif sur mobile. Le survol n'étant pas disponible sur
-	 * mobile, le clic (ou Entrée / Espace) affiche le texte dans une notification.
-	 */
-	private Icon buildInfoVueIcon(final String texteExplication) {
-		final String description = enTexteBrut(texteExplication);
-		Icon infoIcon = VaadinIcon.INFO_CIRCLE.create();
-		infoIcon.setSize("var(--lumo-icon-size-s)");
-		infoIcon.getElement().setAttribute("title", description);
-		infoIcon.getElement().setAttribute("aria-label", description);
-		infoIcon.getElement().setAttribute("role", "button");
-		infoIcon.getElement().setAttribute("tabindex", "0");
-		infoIcon.addClassName("info-button");
-		infoIcon.addClassName("vue-enseignant-info");
-		infoIcon.addClickListener(e -> afficherTexteVue(texteExplication));
-		infoIcon.getElement().addEventListener("keydown", event -> {
-			final String key = event.getEventData().get("event.key").asString();
-			if ("Enter".equals(key) || " ".equals(key)) {
-				afficherTexteVue(texteExplication);
-			}
-		}).addEventData("event.key");
-		return infoIcon;
-	}
-
-	/**
-	 * Affiche le texte explicatif de l'encart « Voir comme un ... » dans une
-	 * notification légère (le survol n'est pas disponible sur mobile).
-	 */
-	private void afficherTexteVue(final String texteExplication) {
-		final Notification notification = new Notification(new Html("<div>" + texteExplication + "</div>"));
-		notification.setDuration(5000);
-		notification.setPosition(Notification.Position.BOTTOM_CENTER);
-		notification.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
-		notification.open();
-	}
-
-	/**
-	 * Convertit un texte contenant des balises HTML en texte brut, pour les
-	 * attributs d'accessibilité (title, aria-label).
-	 */
-	private String enTexteBrut(final String html) {
-		return html.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
 	}
 
 	/**
