@@ -153,6 +153,10 @@ public class CalendrierController {
 		Font headerbig = FontFactory.getFont(FontFactory.TIMES_ROMAN, 16, Font.BOLD);
 		Font header = FontFactory.getFont(FontFactory.TIMES_ROMAN, 12, Font.BOLD);
 
+		//couleur de fond des entetes, commune aux documents pdf
+		String[] color = configController.getHeaderColorPdf();
+		Color headerColor = new Color(Integer.parseInt(color[0]), Integer.parseInt(color[1]), Integer.parseInt(color[2]));
+
 
 		//ouverte du document.
 		document.open();
@@ -204,7 +208,7 @@ public class CalendrierController {
 			table.setWidthPercentage(98);
 			PdfPCell cell = new PdfPCell(new Paragraph(applicationContext.getMessage("pdf.calendrier.subtitle", null, Locale.getDefault()).toUpperCase()+" ", header));
 			cell.setBorder(Rectangle.NO_BORDER);
-			cell.setBackgroundColor(new Color(153, 153, 255));
+			cell.setBackgroundColor(headerColor);
 			table.addCell(cell);
 
 

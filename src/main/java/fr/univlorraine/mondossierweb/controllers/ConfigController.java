@@ -30,6 +30,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -38,6 +39,9 @@ import java.util.List;
  */
 @Component
 public class ConfigController {
+
+	/** Couleur RGB par défaut du fond des entêtes des documents pdf (cf. migration V3_4). */
+	private static final String DEFAULT_HEADER_COLOR_PDF = "153,153,255";
 
 	@Resource
 	private PreferencesApplicationRepository preferencesApplicationRepository;
@@ -657,9 +661,30 @@ public class ConfigController {
 		return getValeurForParameter("notesPDFLieuEdition");
 	}
 	
+	/**
+	 * Couleur RGB de fond des entêtes des documents pdf.
+	 * Retourne la couleur par défaut si le paramètre est absent ou invalide.
+	 *
+	 * @return les 3 composantes RGB sous forme de chaînes
+	 */
 	public String[] getHeaderColorPdf() {
 		String color = getValeurForParameter("headerColorPdf");
-		return color.split(",");
+		String[] rgb = color == null ? new String[0] : color.split(",");
+		boolean couleurValide = rgb.length == 3
+			&& Arrays.stream(rgb).map(String::trim).allMatch(ConfigController::isComposanteRgb);
+		if (!couleurValide) {
+			return DEFAULT_HEADER_COLOR_PDF.split(",");
+		}
+		return Arrays.stream(rgb).map(String::trim).toArray(String[]::new);
+	}
+
+	private static boolean isComposanteRgb(String composante) {
+		try {
+			int valeur = Integer.parseInt(composante);
+			return valeur >= 0 && valeur <= 255;
+		} catch (NumberFormatException e) {
+			return false;
+		}
 	}
 
 	public String getRegexMailUniv() {
