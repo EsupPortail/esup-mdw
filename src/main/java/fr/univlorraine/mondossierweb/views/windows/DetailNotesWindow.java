@@ -157,12 +157,6 @@ public class DetailNotesWindow extends Dialog {
 			titleLayout.add(messageWrapper);
 			titleLayout.expand(messageWrapper);
 
-			// L'encart « Voir comme un étudiant » est affiché pour les enseignants
-			// (même condition que son ajout par ajouterPanelVoirCommeUnEtudiant) :
-			// dans ce cas les boutons PDF et informations sont empilés verticalement
-			// en icône seule, sinon ils sont côte à côte avec leur libellé texte.
-			final boolean encartVueAffiche = userController.isEnseignant();
-
 			// Fichier PDF généré une seule fois, partagé par le bouton du contenu et celui de l'entête
 			DownloadFile pdfFile = null;
 			if (lelp != null && !lelp.isEmpty() && configController.isPdfNotesActive()) {
@@ -174,13 +168,13 @@ public class DetailNotesWindow extends Dialog {
 			majActionsEntete(pdfFile, infoDisponible, etudiant);
 
 			// Boutons du contenu (desktop) : masqués sur mobile au profit des actions de l'entête
-			final Anchor pdfAnchor = pdfFile != null ? buildPdfAnchor(pdfFile, !encartVueAffiche) : null;
-			final Button infoButton = infoDisponible ? buildInfoButton(etudiant, !encartVueAffiche) : null;
+			final Anchor pdfAnchor = pdfFile != null ? buildPdfAnchor(pdfFile, true) : null;
+			final Button infoButton = infoDisponible ? buildInfoButton(etudiant, true) : null;
 
 			// Les boutons PDF et informations sont regroupés dans un même conteneur,
-			// au même niveau que l'encart « Voir comme un enseignant ».
+			// à droite du message, côte à côte et avec leur libellé (comme dans NotesView).
 			if (pdfAnchor != null || infoButton != null) {
-				titleLayout.add(buildConteneurBoutons(encartVueAffiche, pdfAnchor, infoButton));
+				titleLayout.add(buildConteneurBoutons(pdfAnchor, infoButton));
 			}
 			layout.add(titleLayout);
 
@@ -322,29 +316,11 @@ public class DetailNotesWindow extends Dialog {
 	}
 
 	/**
-	 * Regroupe les boutons PDF et informations dans un conteneur du contenu.
-	 * Si l'encart « Voir comme un étudiant » est affiché, les boutons sont
-	 * empilés verticalement en icône seule ; sinon ils sont côte à côte avec leur
-	 * libellé texte. Sur mobile, ce conteneur est masqué au profit des actions
-	 * de l'entête (voir styles.css).
+	 * Regroupe les boutons PDF et informations dans un conteneur du contenu,
+	 * côte à côte et avec leur libellé texte (comme dans NotesView). Sur mobile,
+	 * ce conteneur est masqué au profit des actions de l'entête (voir styles.css).
 	 */
-	private Component buildConteneurBoutons(final boolean encartVueAffiche, final Anchor pdfAnchor, final Button infoButton) {
-		if (encartVueAffiche) {
-			VerticalLayout boutonsLayout = new VerticalLayout();
-			boutonsLayout.addClassName("detail-notes-content-actions");
-			/* Largeur au contenu : le conteneur se place à droite du message */
-			boutonsLayout.setWidth("auto");
-			boutonsLayout.setPadding(false);
-			boutonsLayout.setSpacing(false);
-			boutonsLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-			if (pdfAnchor != null) {
-				boutonsLayout.add(pdfAnchor);
-			}
-			if (infoButton != null) {
-				boutonsLayout.add(infoButton);
-			}
-			return boutonsLayout;
-		}
+	private Component buildConteneurBoutons(final Anchor pdfAnchor, final Button infoButton) {
 		HorizontalLayout boutonsLayout = new HorizontalLayout();
 		boutonsLayout.addClassName("detail-notes-content-actions");
 		/* Largeur au contenu : le conteneur se place à droite du message */
