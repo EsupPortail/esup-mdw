@@ -278,7 +278,10 @@ public class CalendrierView extends VerticalLayout implements BeforeEnterObserve
 		date.addClassName(LumoUtility.FontWeight.BOLD);
 		gauche.add(date);
 
-		gauche.add(new Span(examen.getHeure() != null ? examen.getHeure() : ""));
+		/* Heure : police plus grande pour la faire ressortir */
+		final Span heure = new Span(examen.getHeure() != null ? examen.getHeure() : "");
+		heure.addClassName(LumoUtility.FontSize.LARGE);
+		gauche.add(heure);
 
 		/* Bâtiment : police un peu plus petite */
 		final Span batiment = new Span(examen.getBatiment() != null ? examen.getBatiment() : "");
