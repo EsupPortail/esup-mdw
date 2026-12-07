@@ -626,6 +626,41 @@ vaadin-grid::part(marked) {
 	}
 }
 
+/* Vue Notes : sur mobile, le texte explicatif de l'encart « Voir comme un ... »
+   est remplacé par une icône d'information, qui affiche ce texte dans une
+   notification au clic. Le bouton et l'icône restent sur la même ligne. */
+.vue-enseignant-info {
+	display: none;
+}
+
+/* Vue Notes : l'encart occupe toute la largeur en desktop ; sur mobile, il est
+   réduit à la largeur de son contenu et centré horizontalement. */
+.vue-enseignant-panel {
+	width: 100%;
+}
+
+@media (max-width: 767px) {
+	.vue-enseignant-panel {
+		width: auto;
+		max-width: 100%;
+		/* Évite l'étirement par le VerticalLayout parent (align-items: stretch) */
+		align-self: center;
+	}
+
+	.vue-enseignant-layout.vue-enseignant-layout-notes {
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.vue-enseignant-layout.vue-enseignant-layout-notes .vue-enseignant-label {
+		display: none;
+	}
+
+	.vue-enseignant-layout.vue-enseignant-layout-notes .vue-enseignant-info {
+		display: inline-flex;
+	}
+}
+
 /* Signification des résultats : les items sont à la suite sur desktop,
    une signification par ligne sur mobile (largeur <= 767px). */
 .signification-item {
