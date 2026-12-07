@@ -120,8 +120,10 @@ public class InformationsAnnuellesView extends VerticalLayout implements BeforeE
 									captionNumAnonymat = getTranslation(NAME + ".numanonymats.title");
 									description = getTranslation(NAME + ".numanonymat.description");
 								}
-								addFormValue(formInfosLayout, captionNumAnonymat,
-									ano.getCod_etu_ano() + " (" + ano.getLib_man() + ")", description);
+								//Le numéro reste en gras, le libellé de la maquette est affiché en plus discret
+								addFormValue(formInfosLayout, captionNumAnonymat, ano.getCod_etu_ano(),
+									StringUtils.hasText(ano.getLib_man()) ? "(" + ano.getLib_man() + ")" : null,
+									description);
 								i++;
 							}
 						}
@@ -158,21 +160,43 @@ public class InformationsAnnuellesView extends VerticalLayout implements BeforeE
 	 * avec éventuellement une info-bulle.
 	 */
 	private void addFormValue(FormLayout formLayout, String caption, String value, String description) {
+		addFormValue(formLayout, caption, value, null, description);
+	}
+
+	/**
+	 * Ajoute un couple libellé/valeur (valeur en gras) au formulaire,
+	 * avec éventuellement un détail affiché de façon plus discrète (pour faire ressortir la valeur)
+	 * et une info-bulle.
+	 */
+	private void addFormValue(FormLayout formLayout, String caption, String value, String detail, String description) {
 		Span valueSpan = new Span(StringUtils.hasText(value) ? value : "");
 		valueSpan.addClassName(LumoUtility.FontWeight.BOLD);
+
+		//Cas simple : pas de conteneur superflu
+		if (!StringUtils.hasText(detail) && !StringUtils.hasText(description)) {
+			formLayout.addFormItem(valueSpan, caption != null ? caption : "");
+			return;
+		}
+
+		HorizontalLayout valueLayout = new HorizontalLayout();
+		valueLayout.setSpacing(true);
+		valueLayout.setPadding(false);
+		valueLayout.add(valueSpan);
+
+		if (StringUtils.hasText(detail)) {
+			Span detailSpan = new Span(detail);
+			detailSpan.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
+			valueLayout.add(detailSpan);
+		}
+
 		if (StringUtils.hasText(description)) {
-			HorizontalLayout valueLayout = new HorizontalLayout();
-			valueLayout.setSpacing(true);
-			valueLayout.setPadding(false);
-			valueLayout.add(valueSpan);
 			Icon infoIcon = VaadinIcon.INFO_CIRCLE.create();
 			infoIcon.setSize("var(--lumo-icon-size-s)");
 			infoIcon.getElement().setAttribute("title", description);
 			valueLayout.add(infoIcon);
-			formLayout.addFormItem(valueLayout, caption != null ? caption : "");
-		} else {
-			formLayout.addFormItem(valueSpan, caption != null ? caption : "");
 		}
+
+		formLayout.addFormItem(valueLayout, caption != null ? caption : "");
 	}
 
 	/**
