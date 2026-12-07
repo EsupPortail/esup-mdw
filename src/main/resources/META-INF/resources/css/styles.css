@@ -500,6 +500,32 @@ vaadin-grid::part(marked) {
 	}
 }
 
+/* Vue Notes : quand le message informatif est affiché, message et boutons
+ * restent sur une seule ligne sur mobile : le message occupe la place restante
+ * (et passe sur plusieurs lignes), les boutons restent alignés à droite,
+ * réduits à leur icône. Le libellé d'un vaadin-button étant dans le shadow DOM,
+ * on passe par ::part(label) (même technique que .lien-souligne). */
+@media (max-width: 767px) {
+	.notes-title-layout-avec-message {
+		flex-wrap: nowrap;
+	}
+
+	.notes-title-layout-avec-message .notes-message-wrapper {
+		/* Le message peut se réduire et passer sur plusieurs lignes */
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.notes-title-layout-avec-message .notes-title-actions-message {
+		/* Les boutons ne se réduisent pas et restent alignés à droite */
+		flex: 0 0 auto;
+	}
+
+	.notes-title-layout-avec-message .notes-title-actions-message vaadin-button::part(label) {
+		display: none;
+	}
+}
+
 /* DetailNotesWindow : bouton « Fermer » affiché uniquement sur mobile */
 .detail-notes-window .btn-fermer-mobile {
 	display: none;

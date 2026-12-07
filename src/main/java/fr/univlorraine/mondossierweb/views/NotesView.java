@@ -117,6 +117,7 @@ public class NotesView extends VerticalLayout implements BeforeEnterObserver, Ha
 		titleLayout.setSpacing(true);
 		titleLayout.setAlignItems(FlexComponent.Alignment.CENTER);
 		titleLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
+		titleLayout.addClassName("notes-title-layout");
 
 		//On vérifie le droit d'accéder à la vue
 		if (etudiant != null
@@ -140,12 +141,20 @@ public class NotesView extends VerticalLayout implements BeforeEnterObserver, Ha
 				resultatController.renseigneNotesEtResultatsEtudiant(etudiant);
 			}
 
-			// Ajouter le bloc "Voir comme un étudiant" (enseignants/gestionnaires), sur la même ligne que les boutons PDF et informations
-			ajouterVoirCommeUnEtudiant(titleLayout);
-
-			// L'encart « Voir comme un enseignant » est affiché dans les mêmes conditions que
-			// son ajout par ajouterVoirCommeUnEtudiant (gestionnaire ou enseignant avec accès).
-			final boolean encartVueAffiche = isUserGestionnaireWithAccess() || isUserEnseignantWithAccess();
+			/* Message informatif affiché en tête de vue, à gauche des boutons d'action.
+			   La clé est vide par défaut : le message n'est affiché que si elle est valuée. */
+			final String messageInfo = getTranslation(NAME + ".label.messageinfo");
+			final boolean messageAffiche = StringUtils.hasText(messageInfo)
+				&& !messageInfo.equals(NAME + ".label.messageinfo");
+			if (messageAffiche) {
+				Html messageLabel = new Html("<div>" + messageInfo + "</div>");
+				Div messageWrapper = new Div(messageLabel);
+				messageWrapper.addClassName(LumoUtility.FontSize.SMALL);
+				messageWrapper.addClassName("notes-message-wrapper");
+				titleLayout.addClassName("notes-title-layout-avec-message");
+				titleLayout.add(messageWrapper);
+				titleLayout.expand(messageWrapper);
+			}
 
 			//Test si on a des diplomes ou des etapes
 			Anchor pdfAnchor = null;
@@ -158,10 +167,9 @@ public class NotesView extends VerticalLayout implements BeforeEnterObserver, Ha
 					pdfButton.addClassName("button-big-icon");
 					pdfButton.addClassName("red-button-icon");
 					pdfButton.setTooltipText(getTranslation(NAME + ".btn.pdf.description"));
-					if (!encartVueAffiche) {
-						// Pas d'encart : le bouton affiche son libellé texte à côté de l'icône
-						pdfButton.setText(getTranslation(NAME + ".btn.pdf.label"));
-					}
+					// Le libellé est affiché à côté de l'icône ; il n'est masqué que sur mobile
+					// lorsque le message informatif est affiché (voir styles.css)
+					pdfButton.setText(getTranslation(NAME + ".btn.pdf.label"));
 					pdfAnchor = new Anchor();
 					pdfAnchor.setHref(DownloadHandler.fromInputStream(evt ->
 						new DownloadResponse(df.getInputStream(), df.fileName(), df.mimeType(), df.getContentLength())));
@@ -179,18 +187,21 @@ public class NotesView extends VerticalLayout implements BeforeEnterObserver, Ha
 				infoButton.getElement().setAttribute("aria-label", getTranslation(NAME + ".info.significations.resultats"));
 				infoButton.addClickListener(e -> new HelpBasicWindow(buildSignificationResultatsHtml(etudiant),
 						getTranslation(NAME + ".info.significations.resultats")).open());
-				if (!encartVueAffiche) {
-					// Pas d'encart : le bouton affiche son libellé texte à côté de l'icône
-					infoButton.setText(getTranslation(NAME + ".btn.infos.label"));
-				}
+				// Le libellé est affiché à côté de l'icône ; il n'est masqué que sur mobile
+				// lorsque le message informatif est affiché (voir styles.css)
+				infoButton.setText(getTranslation(NAME + ".btn.infos.label"));
 			}
 
-			// Les boutons PDF et informations sont regroupés dans un même conteneur, au même
-			// niveau que l'encart « Voir comme un enseignant » (à droite de l'entête).
+			// Les boutons PDF et informations sont regroupés dans un même conteneur, à droite
+			// du message informatif (ou de l'entête lorsqu'il n'y a pas de message).
 			if (pdfAnchor != null || infoButton != null) {
-				titleLayout.add(buildConteneurBoutons(encartVueAffiche, pdfAnchor, infoButton));
+				titleLayout.add(buildConteneurBoutons(messageAffiche, pdfAnchor, infoButton));
 			}
 			add(titleLayout);
+
+			// Le bloc "Voir comme un étudiant" (enseignants/gestionnaires) est affiché sous
+			// le message et les boutons PDF et informations.
+			ajouterVoirCommeUnEtudiant(this);
 
 			VerticalLayout globalLayout = new VerticalLayout();
 			globalLayout.setWidthFull();
@@ -271,9 +282,10 @@ public class NotesView extends VerticalLayout implements BeforeEnterObserver, Ha
 
 			add(globalLayout);
 		} else {
-			// Ajouter bloc "Voir comme un étudiant" si nécessaire
-			ajouterVoirCommeUnEtudiant(titleLayout);
 			add(titleLayout);
+
+			// Ajouter bloc "Voir comme un étudiant" si nécessaire
+			ajouterVoirCommeUnEtudiant(this);
 
 			//Si on est dans le cas d'un blocage apogée
 			if (etudiant != null
@@ -285,7 +297,7 @@ public class NotesView extends VerticalLayout implements BeforeEnterObserver, Ha
 		}
 	}
 
-	private void ajouterVoirCommeUnEtudiant(HorizontalLayout titleLayout) {
+	private void ajouterVoirCommeUnEtudiant(VerticalLayout layout) {
 		//Test si user enseignant
 		if (isUserGestionnaireWithAccess() || isUserEnseignantWithAccess()) {
 			HorizontalLayout vueLayout = new HorizontalLayout();
@@ -316,10 +328,8 @@ public class NotesView extends VerticalLayout implements BeforeEnterObserver, Ha
 			vueLayout.add(changerVueButton);
 			vueLayout.add(vueLabelWrapper);
 
-			/* Le bloc est placé dans l'entête, à gauche du bouton PDF */
-			Div vuePanel = createPanel(null, vueLayout);
-			titleLayout.add(vuePanel);
-			titleLayout.expand(vuePanel);
+			/* Le bloc est placé sous le message informatif et les boutons de l'entête */
+			layout.add(createPanel(null, vueLayout));
 		}
 	}
 
@@ -381,32 +391,19 @@ public class NotesView extends VerticalLayout implements BeforeEnterObserver, Ha
 
 	/**
 	 * Regroupe les boutons PDF et informations dans un conteneur placé à droite de
-	 * l'entête. Si l'encart « Voir comme un enseignant » est affiché, les boutons
-	 * sont empilés verticalement en icône seule ; sinon ils sont côte à côte avec
-	 * leur libellé texte.
+	 * l'entête, côte à côte et avec leur libellé texte. Si le message informatif
+	 * est affiché, les boutons sont réduits à leur icône sur mobile pour laisser
+	 * la place au message (voir styles.css).
 	 */
-	private Component buildConteneurBoutons(final boolean encartVueAffiche, final Anchor pdfAnchor, final Button infoButton) {
-		if (encartVueAffiche) {
-			VerticalLayout boutonsLayout = new VerticalLayout();
-			/* Largeur au contenu : le conteneur se place à droite de l'entête */
-			boutonsLayout.setWidth("auto");
-			boutonsLayout.setPadding(false);
-			boutonsLayout.setSpacing(false);
-			boutonsLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-			if (pdfAnchor != null) {
-				boutonsLayout.add(pdfAnchor);
-			}
-			if (infoButton != null) {
-				boutonsLayout.add(infoButton);
-			}
-			return boutonsLayout;
-		}
+	private Component buildConteneurBoutons(final boolean messageAffiche,
+			final Anchor pdfAnchor, final Button infoButton) {
 		HorizontalLayout boutonsLayout = new HorizontalLayout();
 		/* Largeur au contenu : le conteneur se place à droite de l'entête */
 		boutonsLayout.setWidth("auto");
 		boutonsLayout.setPadding(false);
 		boutonsLayout.setSpacing(true);
 		boutonsLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+		majClassesBoutons(boutonsLayout, messageAffiche);
 		if (pdfAnchor != null) {
 			boutonsLayout.add(pdfAnchor);
 		}
@@ -414,6 +411,18 @@ public class NotesView extends VerticalLayout implements BeforeEnterObserver, Ha
 			boutonsLayout.add(infoButton);
 		}
 		return boutonsLayout;
+	}
+
+	/**
+	 * Pose les classes de style du conteneur de boutons. La classe
+	 * « notes-title-actions-message » n'a d'effet que sur mobile : elle réduit les
+	 * boutons à leur icône pour laisser la place au message informatif.
+	 */
+	private void majClassesBoutons(final Component boutonsLayout, final boolean messageAffiche) {
+		boutonsLayout.addClassName("notes-title-actions");
+		if (messageAffiche) {
+			boutonsLayout.addClassName("notes-title-actions-message");
+		}
 	}
 
 	private boolean voirCommeEnseignant() {
