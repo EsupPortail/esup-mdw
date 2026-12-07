@@ -81,6 +81,8 @@ public class DetailInscriptionWindow extends Dialog {
 			setResizable(false);
 			setCloseOnOutsideClick(true);
 			addClassName("detail-inscription-window");
+			/* Plein écran sur mobile (voir styles.css) */
+			addClassName("plein-ecran-mobile");
 
 			//Test si user enseignant
 			if (userController.isEnseignant()) {

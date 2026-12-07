@@ -95,6 +95,8 @@ public class DetailNotesWindow extends Dialog {
 	private void buildContent() {
 		removeAll();
 		addClassName("detail-notes-window");
+		/* Plein écran sur mobile (voir styles.css) */
+		addClassName("plein-ecran-mobile");
 
 		final Etudiant etudiant = sessionController.getEtudiant();
 

@@ -74,6 +74,8 @@ public class PreferencesApplicationWindow extends Dialog {
 		setCloseOnEsc(false);
 		setCloseOnOutsideClick(false);
 		setWidth("50%");
+		/* Plein écran sur mobile (voir styles.css) */
+		addClassName("plein-ecran-mobile");
 
 		/* Titre */
 		setHeaderTitle(getTranslation(NAME + ".title"));

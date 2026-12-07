@@ -103,6 +103,8 @@ public class ModificationAdressesWindow extends Dialog {
 		setCloseOnEsc(false);
 		setCloseOnOutsideClick(false);
 		setMaxWidth("100%");
+		/* Plein écran sur mobile (voir styles.css) */
+		addClassName("plein-ecran-mobile");
 
 		/* Titre */
 		setHeaderTitle(getTranslation(NAME + ".title"));

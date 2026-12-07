@@ -535,15 +535,26 @@ vaadin-grid::part(marked) {
 	}
 }
 
-/* Sur mobile, les fenêtres de détail (groupes, inscription, notes) occupent tout l'écran. */
+/* Sur mobile, les fenêtres marquées « plein-ecran-mobile » (détail des groupes,
+ * de l'inscription et des notes, préférences applicatives, modification des
+ * adresses) occupent tout l'écran.
+ *
+ * On remplit le conteneur d'overlay de Vaadin (position: fixed, insets calculés
+ * sur le viewport visible et sur les safe-areas) plutôt que d'utiliser des
+ * unités viewport : 100vh correspond au « grand » viewport (barre d'adresse
+ * masquée) et, sur un téléphone réel, un dialogue de 100vh centré déborde en
+ * haut et en bas (titre et bouton « Fermer » tronqués). */
 @media (max-width: 767px) {
-	.detail-groupes-window::part(overlay),
-	.detail-inscription-window::part(overlay),
-	.detail-notes-window::part(overlay) {
-		width: 100vw !important;
-		height: 100vh !important;
-		max-width: 100vw !important;
-		max-height: 100vh !important;
+	.plein-ecran-mobile {
+		/* Supprime la marge de 8px que Vaadin réserve autour des overlays */
+		--vaadin-overlay-viewport-inset: 0px;
+	}
+
+	.plein-ecran-mobile::part(overlay) {
+		width: 100% !important;
+		height: 100% !important;
+		max-width: 100% !important;
+		max-height: 100% !important;
 		margin: 0 !important;
 		border-radius: 0 !important;
 	}
