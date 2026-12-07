@@ -332,7 +332,9 @@ public class CalendrierView extends VerticalLayout implements BeforeEnterObserve
 			panel.add(header);
 		}
 		Div body = new Div(content);
-		body.getStyle().set("padding", "var(--lumo-space-s)");
+		if (!(content instanceof ResponsiveCardList<?>)) {
+			body.getStyle().set("padding", "var(--lumo-space-s)");
+		}
 		panel.add(body);
 		return panel;
 	}
