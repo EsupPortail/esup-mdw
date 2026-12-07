@@ -36,6 +36,7 @@ import com.lowagie.text.pdf.PdfPageEventHelper;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfWriter;
 import fr.univlorraine.mondossierweb.beans.Etudiant;
+import fr.univlorraine.mondossierweb.entities.apogee.Examen;
 import fr.univlorraine.mondossierweb.services.apogee.MultipleApogeeService;
 import fr.univlorraine.mondossierweb.utils.DownloadFile;
 import fr.univlorraine.mondossierweb.utils.PdfUtils;
@@ -309,7 +310,7 @@ public class CalendrierController {
 				PdfPCell celltext4 = new PdfPCell(pa4);
 				celltext4.setBorder(Rectangle.NO_BORDER);
 
-				Paragraph pa5 = new Paragraph(etudiant.getCalendrier().get(i).getSalle(), normal);
+				Paragraph pa5 = new Paragraph(getLibelleSalle(etudiant.getCalendrier().get(i)), normal);
 				PdfPCell celltext5 = new PdfPCell(pa5);
 				celltext5.setBorder(Rectangle.NO_BORDER);
 
@@ -375,6 +376,16 @@ public class CalendrierController {
 
 
 
+
+	/**
+	 * Libellé de la salle, avec repli sur le code si le libellé n'est pas renseigné.
+	 */
+	private String getLibelleSalle(final Examen examen) {
+		if (StringUtils.hasText(examen.getLibsalle())) {
+			return examen.getLibsalle();
+		}
+		return examen.getSalle() != null ? examen.getSalle() : "";
+	}
 
 	/**
 	 * configure le document pdf.

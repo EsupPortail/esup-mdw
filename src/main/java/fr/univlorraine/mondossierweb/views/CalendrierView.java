@@ -239,14 +239,23 @@ public class CalendrierView extends VerticalLayout implements BeforeEnterObserve
 	}
 
 	/**
-	 * Colonne salle avec le libellé de la salle en info-bulle (ancienne SalleColumnGenerator).
+	 * Colonne salle : libellé de la salle, code en info-bulle (ancienne SalleColumnGenerator).
 	 */
 	private Component buildSalleColumn(Examen ex) {
-		Span libLabel = new Span(ex.getSalle() != null ? ex.getSalle() : "");
-		if (StringUtils.hasText(ex.getLibsalle())) {
-			libLabel.getElement().setAttribute("title", ex.getLibsalle());
+		Span libLabel = new Span(getLibelleSalle(ex));
+		if (StringUtils.hasText(ex.getSalle())) {
+			libLabel.getElement().setAttribute("title", ex.getSalle());
 		}
 		return libLabel;
+	}
+
+	/**
+	 * Libellé de la salle, avec repli sur le code si le libellé n'est pas renseigné.
+	 */
+	private String getLibelleSalle(final Examen ex) {
+		return StringUtils.hasText(ex.getLibsalle())
+			? ex.getLibsalle()
+			: (ex.getSalle() != null ? ex.getSalle() : "");
 	}
 
 	/**
@@ -288,7 +297,8 @@ public class CalendrierView extends VerticalLayout implements BeforeEnterObserve
 		batiment.addClassName(LumoUtility.FontSize.SMALL);
 		gauche.add(batiment);
 
-		gauche.add(new Span(examen.getSalle() != null ? examen.getSalle() : ""));
+		/* Salle : libellé, avec repli sur le code */
+		gauche.add(new Span(getLibelleSalle(examen)));
 
 		/* Place : libellé « Place » devant le numéro, police un peu plus petite */
 		if (configController.isAffNumPlaceExamen()) {
