@@ -61,7 +61,6 @@ import gouv.education.apogee.commun.client.ws.OffreFormationMetier.TableauElemen
 import gouv.education.apogee.commun.client.ws.OffreFormationMetier.TableauGroupe3;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.IndexedColors;
@@ -741,20 +740,8 @@ public class ListeInscritsController {
 		headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 		XSSFFont font = wb.createFont();
 		font.setColor(IndexedColors.WHITE.getIndex());
-		//font.setBoldweight((short) 10);
 		font.setBold(true);
 		headerStyle.setFont(font);
-		//bordure style1
-		headerStyle.setBorderBottom(BorderStyle.MEDIUM);
-		headerStyle.setBottomBorderColor(IndexedColors.BLACK.getIndex());
-		headerStyle.setBorderLeft(BorderStyle.MEDIUM);
-		headerStyle.setLeftBorderColor(IndexedColors.BLACK.getIndex());
-		headerStyle.setBorderRight(BorderStyle.MEDIUM);
-		headerStyle.setRightBorderColor(IndexedColors.BLACK.getIndex());
-		headerStyle.setBorderTop(BorderStyle.MEDIUM);
-		headerStyle.setTopBorderColor(IndexedColors.BLACK.getIndex());
-
-
 
 		int rang_cellule = 0;
 		XSSFCell cellLib1 = row.createCell((short) rang_cellule);
