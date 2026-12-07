@@ -208,7 +208,7 @@ vaadin-grid::part(marked) {
 /* Trombinoscope (liste des inscrits) : prénom + nom sous la photo.
  * Le libellé d'un vaadin-button est en nowrap par défaut (shadow DOM Lumo) :
  * on autorise le retour à la ligne pour que les noms longs tiennent dans la
- * carte de 160px au lieu de déborder sur les cartes voisines. */
+ * carte de 220px au lieu de déborder sur les cartes voisines. */
 .trombi-nom-etudiant {
 	max-width: 100%;
 	min-width: 0;
@@ -218,6 +218,15 @@ vaadin-grid::part(marked) {
 	white-space: normal;
 	overflow-wrap: anywhere;
 	text-align: center;
+}
+
+/* Trombinoscope : sur mobile une seule carte tient par ligne. On la centre
+ * dans la largeur disponible au lieu de la laisser collée à gauche.
+ * Sur desktop, plusieurs cartes par ligne : l'alignement reste inchangé. */
+@media (max-width: 767px) {
+	.trombi-layout {
+		justify-content: center;
+	}
 }
 
 /* Photo du dossier étudiant dans le drawer : l'indicateur d'inscription est posé

@@ -772,6 +772,8 @@ public class ListeInscritsView extends VerticalLayout implements HasDynamicTitle
 		trombiLayout.setFlexWrap(FlexLayout.FlexWrap.WRAP);
 		trombiLayout.setWidthFull();
 		trombiLayout.addClassName("v-scrollablepanel");
+		//Centrage des cartes sur mobile (une seule carte par ligne), voir styles.css
+		trombiLayout.addClassName("trombi-layout");
 
 		//Création du trombinoscope
 		displayTrombinoscope();
