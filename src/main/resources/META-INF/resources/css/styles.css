@@ -244,22 +244,29 @@ vaadin-grid::part(marked) {
 	width: 100%;
 }
 
+/* Bouton-icône cliquable (le survol n'existe pas sur mobile : le clic ouvre une notification).
+ * Aspect partagé par le badge de statut d'inscription de la photo de dossier
+ * et par les icônes d'information des formulaires. */
+.photo-dossier-badge,
+.info-button {
+	box-sizing: content-box;
+	padding: 2px;
+	border-radius: 50%;
+	background-color: var(--lumo-base-color);
+	box-shadow: 0 0 0 1px var(--lumo-contrast-10pct), 0 1px 3px rgba(0, 0, 0, 0.25);
+	cursor: pointer;
+}
+
 .photo-dossier-badge {
 	position: absolute;
 	right: 0;
 	bottom: 0;
 	/* Décalage d'un demi-côté : la moitié de l'icône reste sur la photo */
 	transform: translateX(50%);
-	box-sizing: content-box;
-	padding: 2px;
-	border-radius: 50%;
-	background-color: var(--lumo-base-color);
-	box-shadow: 0 0 0 1px var(--lumo-contrast-10pct), 0 1px 3px rgba(0, 0, 0, 0.25);
-	/* Un clic affiche le statut d'inscription (le survol n'existe pas sur mobile) */
-	cursor: pointer;
 }
 
-.photo-dossier-badge:focus-visible {
+.photo-dossier-badge:focus-visible,
+.info-button:focus-visible {
 	outline: 2px solid var(--lumo-primary-color);
 	outline-offset: 2px;
 }

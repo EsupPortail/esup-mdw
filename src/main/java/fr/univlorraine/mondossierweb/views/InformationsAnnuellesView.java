@@ -27,6 +27,7 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -183,6 +184,7 @@ public class InformationsAnnuellesView extends VerticalLayout implements BeforeE
 		HorizontalLayout valueLayout = new HorizontalLayout();
 		valueLayout.setSpacing(true);
 		valueLayout.setPadding(false);
+		valueLayout.setAlignItems(FlexComponent.Alignment.CENTER);
 		valueLayout.add(valueSpan);
 
 		if (StringUtils.hasText(detail)) {
@@ -200,7 +202,7 @@ public class InformationsAnnuellesView extends VerticalLayout implements BeforeE
 			 * affiche l'info-bulle dans une notification légère. */
 			infoIcon.getElement().setAttribute("role", "button");
 			infoIcon.getElement().setAttribute("tabindex", "0");
-			infoIcon.getStyle().set("cursor", "pointer");
+			infoIcon.addClassName("info-button");
 			infoIcon.addClickListener(e -> afficherDescription(description));
 			infoIcon.getElement().addEventListener("keydown", event -> {
 				final String key = event.getEventData().get("event.key").asString();
