@@ -21,6 +21,7 @@ package fr.univlorraine.mondossierweb.controllers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.annotation.Resource;
@@ -51,6 +52,9 @@ public class LockController {
 	/** Liste des verrous */
 	private final Map<Object, UI> locks = new ConcurrentHashMap<>();
 
+	/** UIs dont les verrous sont purgés au détachement */
+	private final Set<UI> monitoredUIs = ConcurrentHashMap.newKeySet();
+
 	/**
 	 * @param ui
 	 * @return liste des verrous associés à l'ui
@@ -73,14 +77,40 @@ public class LockController {
 			throw new IllegalArgumentException("obj ne peut être null.");
 		}
 
-		UI lockUI = locks.get(obj);
-		if (lockUI != null && lockUI != UI.getCurrent() && uiController.isUIStillActive(lockUI)) {
+		final UI currentUI = UI.getCurrent();
+		final UI lockUI = locks.get(obj);
+		if (lockUI != null && lockUI != currentUI && uiController.isUIStillActive(lockUI)) {
 			return false;
 		}
 
-		locks.put(obj, UI.getCurrent());
+		locks.put(obj, currentUI);
+		monitorUILocks(currentUI);
 
 		return true;
+	}
+
+	/**
+	 * Purge les verrous détenus par une UI.
+	 * @param ui
+	 */
+	public void removeUILocks(final UI ui) {
+		locks.entrySet().removeIf(entry -> entry.getValue() == ui);
+	}
+
+	/**
+	 * Enregistre, une seule fois par UI, la purge des verrous au détachement de celle-ci
+	 * (fermeture de l'onglet ou rechargement de la page) : un verrou ne doit pas survivre
+	 * à l'UI qui le détient, sans quoi la map du singleton conserve des références mortes.
+	 * @param ui
+	 */
+	private void monitorUILocks(final UI ui) {
+		if (ui == null || !monitoredUIs.add(ui)) {
+			return;
+		}
+		ui.addDetachListener(event -> {
+			removeUILocks(event.getUI());
+			monitoredUIs.remove(event.getUI());
+		});
 	}
 
 	/**

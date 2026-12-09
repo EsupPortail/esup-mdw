@@ -28,8 +28,6 @@ import fr.univlorraine.mondossierweb.entities.vaadin.ObjetBase;
 import fr.univlorraine.mondossierweb.services.apogee.MultipleApogeeService;
 import fr.univlorraine.mondossierweb.utils.Utils;
 import jakarta.annotation.Resource;
-import lombok.Getter;
-import lombok.Setter;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
@@ -58,15 +56,6 @@ public class RechercheArborescenteController {
 
 	@Resource
 	private MultipleApogeeService multipleApogeeService;
-
-	@Getter
-	@Setter
-	private String code;
-
-	@Getter
-	@Setter
-	private String type;
-
 
 	private List<String> lanneeUniv;
 	
