@@ -7,16 +7,38 @@
 # IntelliJ
 .idea/
 .smarttomcat/
+*.iml
 
 /target/
 /**/favicon.ico
 
-#IA
-AGENTS.md
+# OpenCode
 /.opencode/opencode.jsonc
+AGENTS.md
+/.superpowers/*.*
+/.superpowers-tmp/*.*
+
+# Configuration locale
+/application.yml
+/application-*.yml
+
+# Vaadin / frontend (artefacts générés)
+node/
+node_modules/
+package.json
+package-lock.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+tsconfig.json
+types.d.ts
+vite.config.ts
+vite.generated.ts
+src/main/frontend/generated/
+src/main/bundles/
+src/main/dev-bundle/
+.vaadin/
 
 # Resources
-/src/main/webapp/META-INF/context.xml
 /src/main/resources/apogeeRequest.xml
 /src/main/resources/configUrlServices.properties
 /src/main/resources/configUrlServicesdev*.properties
@@ -26,4 +48,9 @@ AGENTS.md
 /src/main/resources/repository/gouv/education/apogee/apo-webservices-client/**/apo-webservices-client-*.jar
 /src/main/resources/i18n/messages.properties
 /src/main/resources/i18n/vaadin-messages.properties
-/mdw-vaadin.iml
+
+# Logs
+/logs/*.*
+
+# Docs
+/docs/

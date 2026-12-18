@@ -21,18 +21,21 @@ package fr.univlorraine.mondossierweb.controllers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.annotation.Resource;
 
 import org.springframework.context.ApplicationContext;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.UI;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
+
+import fr.univlorraine.mondossierweb.security.SecurityUtil;
 
 /**
  * Gestion des verrous
@@ -47,7 +50,10 @@ public class LockController {
 	private transient UiController uiController;
 
 	/** Liste des verrous */
-	private Map<Object, UI> locks = new ConcurrentHashMap<>();
+	private final Map<Object, UI> locks = new ConcurrentHashMap<>();
+
+	/** UIs dont les verrous sont purgés au détachement */
+	private final Set<UI> monitoredUIs = ConcurrentHashMap.newKeySet();
 
 	/**
 	 * @param ui
@@ -71,14 +77,40 @@ public class LockController {
 			throw new IllegalArgumentException("obj ne peut être null.");
 		}
 
-		UI lockUI = locks.get(obj);
-		if (lockUI != null && lockUI != UI.getCurrent() && uiController.isUIStillActive(lockUI)) {
+		final UI currentUI = UI.getCurrent();
+		final UI lockUI = locks.get(obj);
+		if (lockUI != null && lockUI != currentUI && uiController.isUIStillActive(lockUI)) {
 			return false;
 		}
 
-		locks.put(obj, UI.getCurrent());
-		
+		locks.put(obj, currentUI);
+		monitorUILocks(currentUI);
+
 		return true;
+	}
+
+	/**
+	 * Purge les verrous détenus par une UI.
+	 * @param ui
+	 */
+	public void removeUILocks(final UI ui) {
+		locks.entrySet().removeIf(entry -> entry.getValue() == ui);
+	}
+
+	/**
+	 * Enregistre, une seule fois par UI, la purge des verrous au détachement de celle-ci
+	 * (fermeture de l'onglet ou rechargement de la page) : un verrou ne doit pas survivre
+	 * à l'UI qui le détient, sans quoi la map du singleton conserve des références mortes.
+	 * @param ui
+	 */
+	private void monitorUILocks(final UI ui) {
+		if (ui == null || !monitoredUIs.add(ui)) {
+			return;
+		}
+		ui.addDetachListener(event -> {
+			removeUILocks(event.getUI());
+			monitoredUIs.remove(event.getUI());
+		});
 	}
 
 	/**
@@ -93,7 +125,8 @@ public class LockController {
 			if (!StringUtils.hasText(msgIfAlreadyLocked)) {
 				msgIfAlreadyLocked = applicationContext.getMessage("lock.alreadyLocked", new Object[] {obj.getClass().getSimpleName(), getUserNameFromLock(obj)}, UI.getCurrent().getLocale());
 			}
-			Notification.show(msgIfAlreadyLocked, Notification.Type.WARNING_MESSAGE);
+			Notification notification = Notification.show(msgIfAlreadyLocked);
+			notification.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
 		}
 		return ret;
 	}
@@ -103,9 +136,7 @@ public class LockController {
 	 * @param obj
 	 */
 	public void removeLock(Object obj) {
-		UI ui = locks.get(obj);
 		locks.remove(obj);
-		
 	}
 
 	/**
@@ -126,8 +157,7 @@ public class LockController {
 	public String getUserNameFromLock(Object obj){
 		UI lockUi = locks.get(obj);
 		if (lockUi != null) {
-			SecurityContext securityContext = (SecurityContext) lockUi.getSession().getSession().getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
-			return securityContext.getAuthentication().getName();
+			return SecurityUtil.getAuthentication(lockUi).map(Authentication::getName).orElse(null);
 		}
 		return null;
 	}

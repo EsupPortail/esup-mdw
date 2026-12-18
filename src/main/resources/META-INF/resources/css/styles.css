@@ -1,0 +1,723 @@
+/*
+ * Thème de l'application (remplace l'ancien thème SCSS valo-ul).
+ * Les variables Lumo sont surchargées ici ; la couleur principale
+ * peut être adaptée en fonction du domaine métier.
+ */
+html, [theme~="dark"] {
+	/* Couleur principale (ancien $v-focus-color : #343a40) */
+	--app-primary-color-rgb: 52, 58, 64;
+	--lumo-primary-color: rgb(var(--app-primary-color-rgb));
+	--lumo-primary-color-50pct: rgba(var(--app-primary-color-rgb), 0.5);
+	--lumo-primary-color-10pct: rgba(var(--app-primary-color-rgb), 0.1);
+	--lumo-primary-text-color: var(--lumo-body-text-color);
+	--lumo-border-radius-m: 2px;
+	--lumo-clickable-cursor: pointer;
+}
+
+/* Indicateur de chargement (barre en haut de page).
+ * Le thème par défaut de Flow est conservé ; on ne surcharge que la couleur,
+ * en la limitant à la portée de l'indicateur pour ne pas impacter le reste
+ * de l'application (--lumo-primary-color est utilisé ailleurs). */
+vaadin-connection-indicator {
+	--lumo-primary-color: #ffed45;
+	--status-bg-color-online: #ffed45;
+	--status-text-color-online: #343a40;
+	--status-spinner-color: #ffed45;
+}
+
+/* Réduction de l'espace entre titres */
+h1 {
+	margin-top: .6em;
+	margin-bottom: .2em;
+}
+
+h2 {
+	margin-top: .3em;
+	margin-bottom: .1em;
+}
+
+h3 {
+	margin-top: .2em;
+	margin-bottom: 0;
+}
+
+h4 {
+	margin-top: .1em;
+	margin-bottom: 0;
+}
+
+/* Navbar de l'AppLayout */
+vaadin-app-layout::part(navbar) {
+	background: var(--lumo-primary-color);
+	color: var(--lumo-primary-contrast-color, #fff);
+}
+
+vaadin-app-layout > [slot='navbar'] {
+	color: #fff;
+}
+
+vaadin-app-layout > [slot='navbar'] vaadin-drawer-toggle,
+vaadin-drawer-toggle {
+	color: #fff;
+}
+
+/* En-tête du drawer : logo + nom de l'application (même fond que l'ancien bandeau) */
+#drawer-header {
+	/* background: var(--lumo-primary-color); */
+	color: var(--lumo-primary-color);
+	height: var(--lumo-size-xl);
+	padding: var(--lumo-space-wide-m);
+}
+
+/* Bouton de fermeture du drawer en superposition (mobile) : même rendu que le
+ * vaadin-drawer-toggle de la navbar, poussé en bout de ligne. Il est masqué par
+ * défaut car le drawer n'est pas superposé sur desktop. */
+#drawer-header .drawer-close {
+	display: none;
+	flex: 0 0 auto;
+	margin-left: auto;
+	margin-right: 0;
+	width: 1em;
+	/* Le sélecteur global vaadin-drawer-toggle force le blanc pour la navbar */
+	color: inherit;
+}
+
+/* Seuil de superposition du drawer, identique à celui de vaadin-app-layout
+ * (cf. @vaadin/app-layout : max-width 800px ou max-height 600px). */
+@media (max-width: 800px), (max-height: 600px) {
+	#drawer-header .drawer-close {
+		display: inline-flex;
+	}
+}
+
+/* Menu du drawer */
+.menu-tabs vaadin-tab:hover {
+	background-color: var(--lumo-contrast-5pct);
+}
+
+.menu-tabs vaadin-tab[selected] {
+	background-color: var(--lumo-contrast-20pct);
+	font-weight: 700;
+}
+
+/* Mise en évidence de lignes de Grid (part names posés par setPartNameGenerator) */
+vaadin-grid::part(admis) {
+	font-weight: bold;
+}
+
+/* Lignes en favori dans la recherche arborescente */
+vaadin-grid::part(marked) {
+	background-color: var(--lumo-primary-color-10pct);
+}
+
+/* En-tête du menu d'actions (recherche arborescente, mobile) : rappel de l'élément
+ * cliqué, non cliquable et visuellement distinct des entrées d'action. */
+.menu-actions-entete {
+	display: block;
+	max-width: 18em;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-weight: bold;
+	color: var(--lumo-secondary-text-color);
+	cursor: default;
+}
+
+/* En-tête du menu d'actions : masqué sur desktop, affiché uniquement sur mobile. */
+.menu-actions-entete-item {
+	display: none;
+}
+
+@media (max-width: 767px) {
+	.menu-actions-entete-item {
+		display: flex;
+	}
+}
+
+/* Identifiant technique rappelé sous le libellé dans l'en-tête du menu d'actions. */
+.menu-actions-entete-id {
+	display: block;
+	max-width: 18em;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: var(--lumo-font-size-s);
+	color: var(--lumo-tertiary-text-color);
+	cursor: default;
+}
+
+/* Message affiché dans le menu d'actions lorsqu'aucune action n'est disponible. */
+.menu-actions-vide {
+	display: block;
+	max-width: 18em;
+	white-space: normal;
+	font-style: italic;
+	color: var(--lumo-disabled-text-color);
+	cursor: default;
+}
+
+/* Libellé cliquable ouvrant le menu des actions sur mobile (recherche arborescente
+ * et favoris). Dans l'arborescence la colonne est plus large que l'écran : on empêche
+ * la troncature pour permettre la lecture par défilement. */
+.libelle-actions-menu {
+	white-space: nowrap;
+	overflow: visible;
+	text-overflow: clip;
+	cursor: pointer;
+}
+
+/* Sur mobile, l'en-tête de la grille ne contient que "Libellé" : on le masque. */
+.grid-sans-entete::part(header-row),
+.grid-sans-entete::part(header-cell) {
+	display: none;
+}
+
+/* Zone regroupant le rappel de la sélection et le bouton de réinitialisation
+ * dans la recherche arborescente (affichée au-dessus de la comboBox des années). */
+.selection-arbo {
+	box-sizing: border-box;
+	border: 1px solid var(--lumo-contrast-10pct);
+	border-radius: var(--lumo-border-radius-m);
+	background-color: var(--lumo-contrast-5pct);
+	padding-left: 0.5em;
+	padding-right: 0.5em;
+}
+
+/* Panneau de signification des colonnes / résultats */
+.significationpanel {
+	border: solid 1px var(--lumo-contrast-20pct);
+	padding: 0.5em;
+	box-sizing: border-box;
+	max-width: 100%;
+	min-width: 0;
+}
+
+/* Utilitaires */
+.text-secondary {
+	color: var(--lumo-secondary-text-color);
+}
+
+.font-bold {
+	font-weight: bold;
+}
+
+.photo-mdw {
+	border-radius: 15px;
+}
+
+/* Trombinoscope (liste des inscrits) : prénom + nom sous la photo.
+ * Le libellé d'un vaadin-button est en nowrap par défaut (shadow DOM Lumo) :
+ * on autorise le retour à la ligne pour que les noms longs tiennent dans la
+ * carte de 220px au lieu de déborder sur les cartes voisines. */
+.trombi-nom-etudiant {
+	max-width: 100%;
+	min-width: 0;
+}
+
+.trombi-nom-etudiant::part(label) {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-align: center;
+}
+
+/* Trombinoscope : sur mobile une seule carte tient par ligne. On la centre
+ * dans la largeur disponible au lieu de la laisser collée à gauche.
+ * Sur desktop, plusieurs cartes par ligne : l'alignement reste inchangé. */
+@media (max-width: 767px) {
+	.trombi-layout {
+		justify-content: center;
+	}
+}
+
+/* Photo du dossier étudiant dans le drawer : l'indicateur d'inscription est posé
+ * en badge sur le coin inférieur droit, à cheval sur le bord de la photo. */
+.photo-dossier {
+	position: relative;
+	display: inline-block;
+	width: 120px;
+	margin-bottom: var(--lumo-space-xs);
+	line-height: 0;
+}
+
+.photo-dossier .photo-mdw {
+	display: block;
+	width: 100%;
+}
+
+/* Bouton-icône cliquable (le survol n'existe pas sur mobile : le clic ouvre une notification).
+ * Aspect partagé par le badge de statut d'inscription de la photo de dossier
+ * et par les icônes d'information des formulaires. */
+.photo-dossier-badge,
+.info-button {
+	box-sizing: content-box;
+	padding: 2px;
+	border-radius: 50%;
+	background-color: var(--lumo-base-color);
+	box-shadow: 0 0 0 1px var(--lumo-contrast-10pct), 0 1px 3px rgba(0, 0, 0, 0.25);
+	cursor: pointer;
+}
+
+.photo-dossier-badge {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	/* Décalage d'un demi-côté : la moitié de l'icône reste sur la photo */
+	transform: translateX(50%);
+}
+
+.photo-dossier-badge:focus-visible,
+.info-button:focus-visible {
+	outline: 2px solid var(--lumo-primary-color);
+	outline-offset: 2px;
+}
+
+/* Animations de la section dossier étudiant dans le drawer (entrée/sortie par la gauche) */
+@keyframes mdw-dossier-slide-in {
+	from {
+		transform: translateX(-100%);
+		opacity: 0;
+	}
+	to {
+		transform: translateX(0);
+		opacity: 1;
+	}
+}
+
+@keyframes mdw-dossier-slide-out {
+	from {
+		transform: translateX(0);
+		opacity: 1;
+	}
+	to {
+		transform: translateX(-100%);
+		opacity: 0;
+	}
+}
+
+.dossier-anim-in {
+	animation: mdw-dossier-slide-in 300ms ease-out;
+}
+
+.dossier-anim-out {
+	animation: mdw-dossier-slide-out 300ms ease-in forwards;
+}
+
+/* Barre de recherche rapide : le champ de saisie s'adapte et partage la ligne
+ * avec le bouton reset et le bouton Chercher, y compris sur mobile. */
+.champ-recherche-layout {
+	flex-wrap: nowrap;
+	align-items: baseline;
+}
+
+.champ-recherche-layout > vaadin-combo-box {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Sur petit écran, le bouton Chercher ne conserve que son icône (assez explicite). */
+@media (max-width: 767px) {
+	.btn-recherche [slot='prefix'] {
+		margin: 0;
+	}
+
+	.btn-recherche::part(label) {
+		display: none;
+	}
+
+	/* Liste des inscrits : le titre occupe toute la largeur et le bouton d'actions
+	 * est poussé à droite. */
+	.titre-liste-inscrits {
+		width: 100%;
+	}
+
+	.titre-liste-inscrits .btn-actions-menu {
+		margin-left: auto;
+	}
+}
+
+/* Liste des inscrits : les exports (Excel, PDF) sont proposés par des boutons dédiés
+ * sur desktop et par le menu d'actions sur mobile (largeur <= 767px, comme partout ailleurs).
+ * Masqués dès le premier rendu mobile pour éviter que les boutons n'apparaissent avant
+ * la détection de largeur côté serveur. */
+@media (max-width: 767px) {
+	.btn-export-desktop {
+		display: none;
+	}
+}
+
+/* Filtre de la recherche rapide : pas de padding autour du champ. */
+.filtre-selector {
+	padding: 0;
+}
+
+/* ResponsiveCardList : Grid sur grand écran, liste de cartes sur petit écran */
+.responsive-card-list {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.responsive-card-list > .responsive-grid {
+	flex: 1 1 auto;
+}
+
+.responsive-card-list .card-list {
+	display: none;
+}
+
+.responsive-card-list .card {
+	border-bottom: 1px solid var(--lumo-contrast-20pct);
+	padding: var(--lumo-space-s) var(--lumo-space-xs);
+}
+
+.responsive-card-list .card-line {
+	align-items: baseline;
+	margin-bottom: var(--lumo-space-xs);
+}
+
+.responsive-card-list .card-badge {
+	/*background: var(--lumo-primary-color-10pct);*/
+	background: var(--lumo-contrast-5pct);
+	color: var(--lumo-primary-text-color);
+	border-radius: var(--lumo-border-radius-m);
+	padding: 0 var(--lumo-space-s);
+	font-size: var(--lumo-font-size-s);
+}
+
+/* Place de la carte calendrier mobile : encadrée comme une petite vignette */
+.responsive-card-list .card-place {
+	border: 1px solid var(--lumo-contrast-30pct);
+	border-radius: var(--lumo-border-radius-s);
+	padding: 0 var(--lumo-space-xs);
+	font-size: var(--lumo-font-size-s);
+	line-height: 1.5;
+}
+
+@media (max-width: 767px) {
+	.responsive-card-list > .responsive-grid {
+		display: none;
+	}
+
+	.responsive-card-list .card-list {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		overflow-y: auto;
+	}
+}
+
+/* Cartes mobiles à deux colonnes : informations à gauche, contenu principal à droite */
+.responsive-card-list .card-split {
+	width: 100%;
+}
+
+.responsive-card-list .card-split-left {
+	/* Peut se réduire et passer à la ligne si le libellé est long */
+	flex: 0 1 auto;
+	min-width: 0;
+}
+
+.responsive-card-list .card-split-right {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Libellé de carte pouvant passer sur plusieurs lignes (filière d'inscription) */
+.responsive-card-list .card-libelle-wrap {
+	min-width: 0;
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+	text-align: left;
+}
+
+.responsive-card-list .card-libelle-wrap::part(label) {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+	text-align: left;
+}
+
+/* Colonnes de sessions (libellé, note, résultat) dans une carte mobile */
+.responsive-card-list .card-session {
+	flex: 0 0 auto;
+}
+
+.responsive-card-list .card-session-header {
+	font-weight: 600;
+}
+
+/* Pied de carte mobile : rang, ECTS, mention empilés */
+.responsive-card-list .card-footer {
+	width: 100%;
+	border-top: 1px solid var(--lumo-contrast-10pct);
+	margin-top: var(--lumo-space-xs);
+	padding: var(--lumo-space-s) var(--lumo-space-xs);
+	/* Espacement vertical entre les lignes (le footer est un flex colonne) */
+	gap: var(--lumo-space-xs);
+}
+
+/* NotesView : sur mobile, boutons de bascule entre les sections Diplômes et Étapes.
+   Sur desktop, les boutons sont masqués et les deux sections restent empilées. */
+.notes-sections-switch {
+	display: none;
+}
+
+.notes-sections-switch .notes-section-button {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+/* Le libellé du bouton « Étapes » est long : on autorise le retour à la ligne
+   pour que les deux boutons restent de largeur égale sur mobile. */
+.notes-sections-switch .notes-section-button::part(label) {
+	white-space: normal;
+	text-align: center;
+}
+
+/* Le bouton de la section masquée est souligné pour montrer qu'il est cliquable ;
+   le bouton de la section affichée (LUMO_PRIMARY) ne l'est pas. */
+.notes-sections-switch .notes-section-button.notes-section-button-inactive::part(label) {
+	text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+	.notes-sections-switch {
+		display: flex;
+	}
+
+	.notes-sections .notes-section {
+		display: none;
+	}
+
+	.notes-sections.afficher-diplomes .notes-section-diplomes {
+		display: block;
+	}
+
+	.notes-sections.afficher-etapes .notes-section-etapes {
+		display: block;
+	}
+}
+
+/* Vue Notes : quand le message informatif est affiché, message et boutons
+ * restent sur une seule ligne sur mobile : le message occupe la place restante
+ * (et passe sur plusieurs lignes), les boutons restent alignés à droite,
+ * réduits à leur icône. Le libellé d'un vaadin-button étant dans le shadow DOM,
+ * on passe par ::part(label) (même technique que .lien-souligne). */
+@media (max-width: 767px) {
+	.notes-title-layout-avec-message {
+		flex-wrap: nowrap;
+	}
+
+	.notes-title-layout-avec-message .notes-message-wrapper {
+		/* Le message peut se réduire et passer sur plusieurs lignes */
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.notes-title-layout-avec-message .notes-title-actions-message {
+		/* Les boutons ne se réduisent pas et restent alignés à droite */
+		flex: 0 0 auto;
+	}
+
+	.notes-title-layout-avec-message .notes-title-actions-message vaadin-button::part(label) {
+		display: none;
+	}
+}
+
+/* DetailNotesWindow : bouton « Fermer » affiché uniquement sur mobile */
+.detail-notes-window .btn-fermer-mobile {
+	display: none;
+}
+
+/* DetailNotesWindow : sur mobile, le message d'information occupe sa propre ligne ;
+   les boutons d'action restant dans le contenu passent en dessous. */
+@media (max-width: 767px) {
+	.detail-notes-title-layout {
+		flex-wrap: wrap;
+	}
+
+	.detail-notes-title-layout .detail-notes-message-wrapper {
+		flex: 1 1 100%;
+		min-width: 0;
+	}
+}
+
+/* DetailNotesWindow : sur mobile, les actions PDF et informations sont déplacées
+   dans l'entête, en icône seule et alignées à droite du titre ; les boutons
+   équivalents du contenu sont masqués. Sur desktop, l'affichage reste inchangé. */
+.detail-notes-window .detail-notes-header-actions {
+	display: none;
+}
+
+@media (max-width: 767px) {
+	.detail-notes-window .detail-notes-header-actions {
+		display: flex;
+	}
+
+	.detail-notes-window .detail-notes-content-actions {
+		display: none;
+	}
+}
+
+/* Sur mobile, les fenêtres marquées « plein-ecran-mobile » (détail des groupes,
+ * de l'inscription et des notes, préférences applicatives, modification des
+ * adresses) occupent tout l'écran.
+ *
+ * On remplit le conteneur d'overlay de Vaadin (position: fixed, insets calculés
+ * sur le viewport visible et sur les safe-areas) plutôt que d'utiliser des
+ * unités viewport : 100vh correspond au « grand » viewport (barre d'adresse
+ * masquée) et, sur un téléphone réel, un dialogue de 100vh centré déborde en
+ * haut et en bas (titre et bouton « Fermer » tronqués). */
+@media (max-width: 767px) {
+	.plein-ecran-mobile {
+		/* Supprime la marge de 8px que Vaadin réserve autour des overlays */
+		--vaadin-overlay-viewport-inset: 0px;
+	}
+
+	/* Un dialogue ouvert depuis une fenêtre modale est ajouté comme enfant DOM
+	 * de cette fenêtre (UI#addToModalComponent) : il hériterait donc de l'inset
+	 * à 0px ci-dessus et s'afficherait collé aux bords de l'écran. On rétablit
+	 * la marge par défaut de Vaadin pour ces dialogues imbriqués (aide,
+	 * signification des résultats, confirmation…). */
+	.plein-ecran-mobile vaadin-dialog {
+		--vaadin-overlay-viewport-inset: 8px;
+	}
+
+	.plein-ecran-mobile::part(overlay) {
+		width: 100% !important;
+		height: 100% !important;
+		max-width: 100% !important;
+		max-height: 100% !important;
+		margin: 0 !important;
+		border-radius: 0 !important;
+	}
+
+	/* DetailNotesWindow : on masque la croix d'entête et on affiche le bouton « Fermer » en bas */
+	.detail-notes-window .btn-fermer-header {
+		display: none;
+	}
+
+	.detail-notes-window .btn-fermer-mobile {
+		display: inline-flex;
+	}
+
+	/* Fenêtres de détail : réduit le padding du contenu sur mobile
+	   (lumo-space-l -> lumo-space-m) */
+	.detail-notes-window::part(content),
+	.detail-inscription-window::part(content) {
+		padding: var(--lumo-space-m);
+	}
+}
+
+/* Encart « Voir comme un enseignant » : le texte est à côté du bouton sur écran large,
+   et passe sous le bouton sur mobile (largeur <= 767px, comme partout ailleurs). */
+.vue-enseignant-layout {
+	flex-direction: row;
+	align-items: center;
+	gap: var(--lumo-space-s);
+}
+
+@media (max-width: 767px) {
+	.vue-enseignant-layout {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+/* Vue Notes : sur mobile, le texte explicatif de l'encart « Voir comme un ... »
+   est remplacé par une icône d'information, qui affiche ce texte dans une
+   notification au clic. Le bouton et l'icône restent sur la même ligne. */
+.vue-enseignant-info {
+	display: none;
+}
+
+/* Vue Notes : l'encart occupe toute la largeur en desktop ; sur mobile, il est
+   réduit à la largeur de son contenu et centré horizontalement. */
+.vue-enseignant-panel {
+	width: 100%;
+	/* L'encart garde sa hauteur naturelle : le panneau qui le suit (détail des
+	   notes) occupe le reste de la hauteur de la fenêtre. */
+	flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+	.vue-enseignant-panel {
+		width: auto;
+		max-width: 100%;
+		/* Évite l'étirement par le VerticalLayout parent (align-items: stretch) */
+		align-self: center;
+	}
+
+	.vue-enseignant-layout.vue-enseignant-layout-notes {
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.vue-enseignant-layout.vue-enseignant-layout-notes .vue-enseignant-label {
+		display: none;
+	}
+
+	.vue-enseignant-layout.vue-enseignant-layout-notes .vue-enseignant-info {
+		display: inline-flex;
+	}
+}
+
+/* Signification des résultats : les items sont à la suite sur desktop,
+   une signification par ligne sur mobile (largeur <= 767px). */
+.signification-item {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+@media (max-width: 767px) {
+	.signification-item {
+		display: block;
+		margin-right: 0;
+		margin-bottom: var(--lumo-space-xs);
+	}
+}
+
+/* Libellé cliquable souligné (voir NotesView et InscriptionsView).
+ * Le label d'un vaadin-button étant dans le shadow DOM, le soulignement
+ * doit passer par ::part(label). */
+.lien-souligne,
+.lien-souligne::part(label) {
+	text-decoration: underline;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	/* Le libellé peut occuper toute la largeur de la cellule : on l'aligne à
+	   gauche plutôt que de le centrer (alignement par défaut du bouton). */
+	text-align: left;
+}
+
+/* Dans une cellule de grid, le bouton occupe toute la largeur : on aligne son
+   contenu à gauche pour que le libellé ne paraisse pas centré. */
+.lien-souligne {
+	justify-content: flex-start;
+}
+
+/* Couleurs des icônes de boutons d'export (certificat de scolarité, attestation
+ * d'affiliation, quittance). Ces classes provenaient de l'ancien thème Valo
+ * (mainView.css, sélecteurs préfixés par .valo-ul et fichier qui n'est plus chargé
+ * depuis la migration Flow) : elles n'avaient donc plus d'effet et toutes les icônes
+ * s'affichaient avec la couleur par défaut. Les valeurs sont celles de l'ancien
+ * thème. L'icône (vaadin-icon) est un enfant du vaadin-button dans le light DOM :
+ * on colore les deux pour ne pas dépendre de l'héritage depuis le shadow DOM. */
+.red-button-icon,
+.red-button-icon vaadin-icon {
+	color: #ff0000;
+}
+
+.blue-button-icon,
+.blue-button-icon vaadin-icon {
+	color: #0080ff;
+}
+
+.green-button-icon,
+.green-button-icon vaadin-icon {
+	color: #008000;
+}
+
+

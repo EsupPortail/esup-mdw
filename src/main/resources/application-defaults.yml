@@ -1,0 +1,32 @@
+# Propriétés par défaut de l'application (profil "defaults", chargé par Application).
+# Les propriétés d'environnement se définissent dans le fichier application.yml externe
+# (voir application.example.yml).
+app:
+    name: "@project.name@"
+    version: "@project.version@"
+
+spring:
+    jpa:
+        open-in-view: false
+    # Fichiers de messages i18n : les fichiers "messages" et "vaadin-messages" (optionnels)
+    # surchargent les fichiers "-default"
+    messages:
+        basename: i18n/messages,i18n/messages-default,i18n/vaadin-messages,i18n/vaadin-messages-default
+    # Migration du schéma de la base mdw
+    flyway:
+        baseline-on-migrate: true
+        # Version de baseline pour les bases existantes (l'installation doit être à jour
+        # en 2.0.x avant migration ; l'ancienne table Flyway 3 "schema_version" est abandonnée)
+        baseline-version: "8.3"
+
+vaadin:
+    heartbeatInterval: 15
+    allowed-packages: fr/univlorraine,com/vaadin
+    launch-browser: false
+
+logging:
+    level:
+        org.springframework.boot.web.servlet.support.ErrorPageFilter: OFF
+        org.apache.catalina.session.StandardManager: OFF
+        com.vaadin.flow.server.DefaultErrorHandler: ERROR
+        org.springframework.context.support.ResourceBundleMessageSource: OFF

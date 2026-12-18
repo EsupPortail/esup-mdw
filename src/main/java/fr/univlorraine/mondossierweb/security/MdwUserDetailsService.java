@@ -241,10 +241,9 @@ public class MdwUserDetailsService implements UserDetailsService {
 						for(String codblo : lblo){
 							//Si le blocage est dans la liste des blocages configurés comme bloquant
 							if(codblo != null && lcodesBloquant.contains(codblo)){
-								//étudiant non autorise a consulter ses notes
-								log.info("utilisateur "+username+" bloqué car il possède des blocages dans Apogée");
-								return new String[]{Utils.UNAUTHORIZED_USER};
-
+								//étudiant non autorise a accéder à l'application
+								log.warn("utilisateur {} bloqué car il possède le blocage {} dans Apogée", username, codblo);
+								return new String[]{Utils.UNAUTHORIZED_USER, Utils.MOTIF_BLOCAGE};
 							}
 						}
 					}
@@ -470,9 +469,13 @@ public class MdwUserDetailsService implements UserDetailsService {
 		//return "toto54";
 
 		UtilisateurSwap us= utilisateurSwapRepository.findById(username).orElse(null);
-		if(us!=null && us.getLoginCible()!=null){
+		if(us!=null && us.getLoginCible()!=null && us.getDatCre()==null){
+			//swap sans date de création : invalide (un NPE ici bloquerait toute connexion du compte)
+			log.error("Swap utilisateur ignoré pour "+username+" : DAT_CRE null dans UTILISATEUR_SWAP");
+		}
+		if(us!=null && us.getLoginCible()!=null && us.getDatCre()!=null){
 			//test si la date de création du swap utilisateur n'est pas plus vieille que 1 heure
-			Calendar dateButoire = Calendar.getInstance(); 
+			Calendar dateButoire = Calendar.getInstance();
 			dateButoire.setTime(us.getDatCre());
 			dateButoire.add(Calendar.HOUR_OF_DAY, Utils.NB_HEURE_DUREE_SWAP_USER);
 			Date d = new Date();
